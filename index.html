@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>电子木鱼 - 上班摸鱼解压神器</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    font-family: 'Segoe UI', sans-serif; overflow: hidden; position: relative;
+  }
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #eee, transparent),
+      radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.8), transparent),
+      radial-gradient(2px 2px at 50px 160px, #ddd, transparent),
+      radial-gradient(2px 2px at 90px 40px, rgba(255,255,255,0.6), transparent),
+      radial-gradient(2px 2px at 130px 80px, #fff, transparent),
+      radial-gradient(2px 2px at 160px 30px, rgba(255,255,255,0.7), transparent),
+      radial-gradient(1px 1px at 300px 200px, #fff, transparent),
+      radial-gradient(1px 1px at 400px 100px, #eee, transparent),
+      radial-gradient(1px 1px at 500px 300px, #fff, transparent),
+      radial-gradient(1px 1px at 600px 150px, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 700px 400px, #ddd, transparent),
+      radial-gradient(1px 1px at 800px 250px, #fff, transparent);
+    background-size: 200px 200px;
+    background-repeat: repeat;
+  }
+
+  .container { position: relative; z-index: 1; text-align: center; }
+
+  h1 {
+    color: #e8d5b7; font-size: 1.4rem; font-weight: 300; letter-spacing: 6px;
+    margin-bottom: 30px; text-shadow: 0 0 20px rgba(232,213,183,0.3);
+  }
+  h1 span { display: inline-block; animation: glow 3s ease-in-out infinite; }
+
+  .counter-wrap {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin-bottom: 40px;
+  }
+  .counter-label { color: #a89070; font-size: 0.85rem; letter-spacing: 2px; }
+  .counter {
+    font-size: 2.2rem; font-weight: 700; color: #f0d9a0;
+    text-shadow: 0 0 30px rgba(240,217,160,0.4); min-width: 80px;
+    font-variant-numeric: tabular-nums; transition: transform 0.15s;
+  }
+  .counter.pop { transform: scale(1.3); }
+
+  .muyu-wrap {
+    position: relative; display: inline-block; cursor: pointer;
+    -webkit-touch-callout: none;
+  }
+  .muyu-wrap:active .muyu { transform: scale(0.92); }
+
+  .muyu {
+    width: 220px; height: 220px; position: relative; transition: transform 0.1s;
+    filter: drop-shadow(0 10px 60px rgba(200,160,100,0.25));
+  }
+  .muyu svg { width: 100%; height: 100%; display: block; }
+  .muyu.hit { animation: hitShake 0.3s ease-out; }
+  @keyframes hitShake {
+    0% { transform: scale(0.92) rotate(0deg); }
+    20% { transform: scale(0.92) rotate(-3deg); }
+    40% { transform: scale(0.92) rotate(3deg); }
+    60% { transform: scale(0.92) rotate(-2deg); }
+    80% { transform: scale(0.92) rotate(1deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .hit-area {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 140px; height: 140px; border-radius: 50%;
+    z-index: 2;
+  }
+
+  .ripple-container {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 100%; height: 100%; pointer-events: none; z-index: 0;
+  }
+  .ripple {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 0; height: 0; border-radius: 50%;
+    border: 2px solid rgba(240,217,160,0.6);
+    animation: rippleOut 0.6s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    to { width: 300px; height: 300px; border-width: 1px; opacity: 0; }
+  }
+
+  .gongde {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    font-size: 1.6rem; font-weight: 700; color: #f0d9a0;
+    text-shadow: 0 0 20px rgba(240,217,160,0.6);
+    pointer-events: none; animation: floatUp 0.9s ease-out forwards;
+    z-index: 10;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; bottom: 60%; }
+    100% { opacity: 0; bottom: 110%; }
+  }
+
+  .footer {
+    margin-top: 40px; color: #4a3f30; font-size: 0.75rem;
+    letter-spacing: 2px; z-index: 1;
+  }
+  .footer a { color: #7a6f50; text-decoration: none; cursor: pointer; }
+  .footer a:hover { color: #a89070; }
+  .footer .mode-switch {
+    display: inline-block; margin-top: 8px; padding: 6px 18px;
+    border: 1px solid #4a3f30; border-radius: 20px;
+    font-size: 0.7rem; letter-spacing: 1px; transition: all 0.3s;
+  }
+  .footer .mode-switch:hover { border-color: #a89070; }
+
+  @keyframes glow {
+    0%, 100% { opacity: 0.6; } 50% { opacity: 1; }
+  }
+
+  /* sticker mode */
+  .sticker-wrap { display: none; }
+  .sticker-mode .muyu-wrap { display: none; }
+  .sticker-mode .sticker-wrap { display: block; }
+
+  .sticker {
+    width: 200px; height: 200px; margin: 0 auto; position: relative; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .sticker:active { transform: scale(0.95); }
+  .sticker svg { width: 100%; height: 100%; display: block; }
+  .sticker .sticker-base { transition: opacity 0.3s; }
+  .sticker.torn .sticker-base { opacity: 0.5; }
+  .sticker .sticker-tear {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  }
+  .sticker.torn .sticker-tear { opacity: 1; }
+  .sticker.hit { animation: stickerHit 0.3s ease-out; }
+  @keyframes stickerHit {
+    0% { transform: scale(0.95); }
+    30% { transform: scale(1.05) rotate(-2deg); }
+    60% { transform: scale(0.97) rotate(1deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .sticker-gongde {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    font-size: 1.4rem; font-weight: 700; color: #f0d9a0;
+    text-shadow: 0 0 20px rgba(240,217,160,0.6);
+    pointer-events: none; animation: floatUp 0.9s ease-out forwards;
+    z-index: 10;
+  }
+
+  /* tap hint animation */
+  .tap-hint {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    color: rgba(240,217,160,0.5); font-size: 0.85rem; letter-spacing: 3px;
+    pointer-events: none; z-index: 3; animation: hintPulse 2s ease-in-out infinite;
+  }
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.05); }
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<div class="container">
+  <h1><span>✦</span> 电子木鱼 <span>✦</span></h1>
+
+  <div class="counter-wrap">
+    <span class="counter-label">功德</span>
+    <span class="counter" id="counter">0</span>
+  </div>
+
+  <!-- 木鱼模式 -->
+  <div class="muyu-wrap" id="muyuWrap">
+    <div class="hit-area" id="hitArea"></div>
+    <div class="ripple-container" id="rippleContainer"></div>
+    <div class="tap-hint">点击敲木鱼</div>
+    <div class="muyu" id="muyu">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="muyuGrad" cx="45%" cy="40%">
+            <stop offset="0%" stop-color="#d4a45a"/>
+            <stop offset="40%" stop-color="#b8862d"/>
+            <stop offset="100%" stop-color="#8b6914"/>
+          </radialGradient>
+          <radialGradient id="muyuTop" cx="50%" cy="35%">
+            <stop offset="0%" stop-color="#e8c87a"/>
+            <stop offset="100%" stop-color="#c49838"/>
+          </radialGradient>
+          <radialGradient id="muyuInner" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#a07820"/>
+            <stop offset="100%" stop-color="#6b5010"/>
+          </radialGradient>
+        </defs>
+        <!-- 木鱼主体 - 椭圆形 -->
+        <ellipse cx="100" cy="105" rx="75" ry="65" fill="url(#muyuGrad)" stroke="#7a5c1a" stroke-width="2"/>
+        <!-- 木鱼上方鼓面 -->
+        <ellipse cx="100" cy="100" rx="72" ry="58" fill="url(#muyuTop)" opacity="0.6"/>
+        <!-- 木鱼开口（中空） -->
+        <ellipse cx="100" cy="110" rx="55" ry="42" fill="url(#muyuInner)" opacity="0.7"/>
+        <ellipse cx="100" cy="110" rx="50" ry="38" fill="#1a1208" opacity="0.5"/>
+        <!-- 敲击痕迹 -->
+        <ellipse cx="100" cy="108" rx="28" ry="20" fill="#3a2810" opacity="0.3"/>
+        <!-- 高光 -->
+        <ellipse cx="82" cy="80" rx="20" ry="12" fill="white" opacity="0.15" transform="rotate(-20 82 80)"/>
+        <!-- 装饰线 -->
+        <path d="M60 105 Q100 90 140 105" fill="none" stroke="#9a7a2a" stroke-width="1.2" opacity="0.5"/>
+        <path d="M55 115 Q100 100 145 115" fill="none" stroke="#9a7a2a" stroke-width="1" opacity="0.3"/>
+        <!-- 木鱼架 底座 -->
+        <rect x="55" y="158" rx="4" ry="4" width="90" height="10" fill="#7a5c1a" opacity="0.6"/>
+        <rect x="60" y="168" rx="3" ry="3" width="80" height="8" fill="#6b4c10" opacity="0.4"/>
+        <rect x="70" y="150" width="4" height="10" fill="#8a6a2a" opacity="0.4"/>
+        <rect x="126" y="150" width="4" height="10" fill="#8a6a2a" opacity="0.4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 贴纸模式 (隐藏) -->
+  <div class="sticker-wrap" id="stickerWrap">
+    <div class="sticker" id="sticker">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="stickerBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffecd2"/>
+            <stop offset="100%" stop-color="#fcb69f"/>
+          </linearGradient>
+        </defs>
+        <!-- 贴纸主体 -->
+        <rect x="15" y="15" rx="20" ry="20" width="170" height="170" fill="url(#stickerBg)" stroke="#e8a080" stroke-width="2"/>
+        <!-- 笑脸 -->
+        <circle cx="70" cy="85" r="8" fill="#c07050"/>
+        <circle cx="130" cy="85" r="8" fill="#c07050"/>
+        <path d="M70 120 Q100 140 130 120" fill="none" stroke="#c07050" stroke-width="3" stroke-linecap="round"/>
+        <!-- 文字 -->
+        <text x="100" y="170" text-anchor="middle" font-size="14" fill="#c07050" font-weight="bold">摸鱼中</text>
+        <!-- 撕毁效果 overlay (半透明裂痕) -->
+        <path id="tearPath1" d="M30 50 Q60 70 50 110 Q40 150 80 170" fill="none" stroke="#d09070" stroke-width="2" opacity="0" stroke-dasharray="4 4" class="tear-line"/>
+        <path id="tearPath2" d="M170 60 Q140 80 150 120 Q160 150 120 175" fill="none" stroke="#d09070" stroke-width="2" opacity="0" stroke-dasharray="4 4" class="tear-line"/>
+      </svg>
+      <div class="tap-hint" style="top:45%;">点击撕贴纸</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>摸鱼解压 · 功德无量</div>
+    <div class="mode-switch" id="modeSwitch">切换至 撕贴纸 模式</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let counter = 0;
+  let isStickerMode = false;
+  let audioCtx = null;
+
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+
+  // 木鱼音效 - Web Audio API 合成
+  function playMuyuSound() {
+    try {
+      const ctx = getAudioCtx();
+      if (ctx.state === 'suspended') ctx.resume();
+      const now = ctx.currentTime;
+
+      // 基音 - 短促的木鱼敲击
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(800, now);
+      osc.frequency.exponentialRampToValueAtTime(400, now + 0.03);
+      osc.frequency.exponentialRampToValueAtTime(200, now + 0.08);
+
+      gain.gain.setValueAtTime(0.5, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+      // 噪声层 - 敲击的冲击感
+      const bufferSize = ctx.sampleRate * 0.05;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.01));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.3, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      noise.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.12);
+      noise.start(now);
+      noise.stop(now + 0.08);
+    } catch(e) { /* fallback silent */ }
+  }
+
+  // 撕贴纸音效
+  function playTearSound() {
+    try {
+      const ctx = getAudioCtx();
+      if (ctx.state === 'suspended') ctx.resume();
+      const now = ctx.currentTime;
+
+      // 撕裂声 - 随机噪声 + 高频啜泣
+      const bufferSize = ctx.sampleRate * 0.3;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const t = i / ctx.sampleRate;
+        // 撕裂的爆裂感 + 逐渐衰减
+        const env = Math.exp(-t * 10) + Math.exp(-t * 40) * 0.5;
+        data[i] = (Math.random() * 2 - 1) * env * 0.6 +
+                   (Math.random() > 0.97 ? (Math.random() * 0.4) : 0);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.4, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+
+      noise.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 0.25);
+    } catch(e) { /* fallback silent */ }
+  }
+
+  function updateCounter() {
+    const el = document.getElementById('counter');
+    el.textContent = counter;
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+
+  function spawnGongde(parent) {
+    const el = document.createElement('div');
+    el.className = 'gongde';
+    const texts = ['功德+1', '功德+1', '功德+1', '善哉', '阿弥陀佛', '摸鱼+1', '解压+1'];
+    el.textContent = texts[Math.floor(Math.random() * texts.length)];
+    el.style.bottom = '55%';
+    parent.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+  }
+
+  function spawnRipple() {
+    const container = document.getElementById('rippleContainer');
+    const r = document.createElement('div');
+    r.className = 'ripple';
+    container.appendChild(r);
+    setTimeout(() => r.remove(), 600);
+  }
+
+  function handleHit(e) {
+    e.preventDefault();
+    counter++;
+    updateCounter();
+
+    if (!isStickerMode) {
+      playMuyuSound();
+      document.getElementById('muyu').classList.remove('hit');
+      void document.getElementById('muyu').offsetWidth;
+      document.getElementById('muyu').classList.add('hit');
+      spawnRipple();
+      spawnGongde(document.getElementById('muyuWrap'));
+    } else {
+      playTearSound();
+      const sticker = document.getElementById('sticker');
+      sticker.classList.remove('hit');
+      void sticker.offsetWidth;
+      sticker.classList.add('hit');
+      spawnGongde(document.getElementById('stickerWrap'));
+    }
+  }
+
+  // 切换模式
+  document.getElementById('modeSwitch').addEventListener('click', function(e) {
+    isStickerMode = !isStickerMode;
+    document.body.classList.toggle('sticker-mode');
+    this.textContent = isStickerMode ? '切换至 电子木鱼 模式' : '切换至 撕贴纸 模式';
+    document.querySelector('h1').innerHTML = isStickerMode
+      ? '<span>✦</span> 撕贴纸解压 <span>✦</span>'
+      : '<span>✦</span> 电子木鱼 <span>✦</span>';
+  });
+
+  // 点击事件 - 同时支持 mouse 和 touch
+  const hitArea = document.getElementById('hitArea');
+  hitArea.addEventListener('click', handleHit);
+  hitArea.addEventListener('touchstart', handleHit, { passive: false });
+
+  const sticker = document.getElementById('sticker');
+  sticker.addEventListener('click', handleHit);
+  sticker.addEventListener('touchstart', handleHit, { passive: false });
+
+  // 快捷键 - 空格键敲木鱼
+  document.addEventListener('keydown', function(e) {
+    if (e.code === 'Space' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      handleHit(e);
+    }
+  });
+
+  console.log('🐟 电子木鱼已加载，点击开敲！功德无量 🙏');
+})();
+</script>
+</body>
+</html>
